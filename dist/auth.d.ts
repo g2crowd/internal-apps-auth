@@ -12,17 +12,19 @@ export interface AuthConfig {
     verifyToken?: (token: string) => Promise<string | null>;
 }
 /**
- * Get the authenticated user from the request.
+ * Get the authenticated user from the request. `AUTH_MODE` decides where identity comes from:
  *
- * Production: reads X-Auth-Request-Email header set by oauth2-proxy.
- * Dev: reads the dev session cookie (set via the dev login form).
+ * - `dev`: the dev session cookie (set via the dev login form). The default outside production.
+ * - `proxy`: the header set by the authentik / oauth2-proxy forward-auth in front of the app. The default in production.
+ * - `oauth`: a signed session cookie from this app's own sign-in against an OpenID provider. Proxy headers are never read.
+ *
  * Returns null if no session is found.
  */
 export declare function getSession(request: Request): Session | null;
 /**
  * Authenticate API requests. Checks (in order):
- * 1. Dev cookie (non-production)
- * 2. Proxy header (browser requests via oauth2-proxy)
+ * 1. The browser session for the current `AUTH_MODE`
+ * 2. In `dev`, the proxy header too, as before
  * 3. Bearer token (if verifyToken provided)
  */
 export declare function getApiAuth(request: Request, config?: AuthConfig): Promise<Session | null>;

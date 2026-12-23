@@ -1,3 +1,6 @@
+import { authMode, oauthSettings } from "./config.js";
+import { SESSION_COOKIE, readCookie, sessionEmail } from "./session.js";
+
 export const PROXY_EMAIL_HEADERS = [
   "x-authentik-email",
   "x-auth-request-email",
@@ -17,8 +20,8 @@ export interface AuthConfig {
   verifyToken?: (token: string) => Promise<string | null>;
 }
 
-function isDev(): boolean {
-  return process.env.NODE_ENV !== "production";
+function oauthEmail(request: Request): string | null {
+  return sessionEmail(readCookie(request, SESSION_COOKIE), oauthSettings().sessionSecret, Date.now());
 }
 
 function getEmailFromProxy(request: Request): string | null {
@@ -37,41 +40,37 @@ function getDevCookieEmail(request: Request): string | null {
 }
 
 /**
- * Get the authenticated user from the request.
+ * Get the authenticated user from the request. `AUTH_MODE` decides where identity comes from:
  *
- * Production: reads X-Auth-Request-Email header set by oauth2-proxy.
- * Dev: reads the dev session cookie (set via the dev login form).
+ * - `dev`: the dev session cookie (set via the dev login form). The default outside production.
+ * - `proxy`: the header set by the authentik / oauth2-proxy forward-auth in front of the app. The default in production.
+ * - `oauth`: a signed session cookie from this app's own sign-in against an OpenID provider. Proxy headers are never read.
+ *
  * Returns null if no session is found.
  */
 export function getSession(request: Request): Session | null {
-  if (isDev()) {
-    const email = getDevCookieEmail(request);
-    if (!email) return null;
-    return { email };
-  }
-
-  const email = getEmailFromProxy(request);
-  if (!email) return null;
-  return { email };
+  const mode = authMode();
+  const email = mode === "dev" ? getDevCookieEmail(request) : mode === "oauth" ? oauthEmail(request) : getEmailFromProxy(request);
+  return email ? { email } : null;
 }
 
 /**
  * Authenticate API requests. Checks (in order):
- * 1. Dev cookie (non-production)
- * 2. Proxy header (browser requests via oauth2-proxy)
+ * 1. The browser session for the current `AUTH_MODE`
+ * 2. In `dev`, the proxy header too, as before
  * 3. Bearer token (if verifyToken provided)
  */
 export async function getApiAuth(
   request: Request,
   config?: AuthConfig,
 ): Promise<Session | null> {
-  if (isDev()) {
-    const email = getDevCookieEmail(request);
-    if (email) return { email };
-  }
+  const session = getSession(request);
+  if (session) return session;
 
-  const proxyEmail = getEmailFromProxy(request);
-  if (proxyEmail) return { email: proxyEmail };
+  if (authMode() === "dev") {
+    const proxyEmail = getEmailFromProxy(request);
+    if (proxyEmail) return { email: proxyEmail };
+  }
 
   if (config?.verifyToken) {
     const authHeader = request.headers.get("authorization");

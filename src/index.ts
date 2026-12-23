@@ -9,3 +9,5 @@ export {
 } from "./auth.js";
 
 export { requireAuth } from "./gate.js";
+export { authMode, oauthSettings, type AuthMode, type OAuthSettings } from "./config.js";
+export { SESSION_COOKIE } from "./session.js";
