@@ -2,7 +2,7 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { DEV_SESSION_COOKIE } from "../auth.js";
+import { DEV_SESSION_COOKIE } from "../dev-cookie.js";
 const DEFAULT_PRESETS = [
     { label: "Default dev user", email: "dev@g2.com" },
     { label: "Test user", email: "test@g2.com" },

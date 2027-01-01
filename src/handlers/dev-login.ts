@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 import { DEV_SESSION_COOKIE } from "../auth.js";
+import { authMode } from "../config.js";
+import { SESSION_COOKIE } from "../session.js";
 
 export async function devLoginHandler(request: Request): Promise<NextResponse> {
-  if (process.env.NODE_ENV === "production") {
+  if (authMode() !== "dev") {
     return NextResponse.json({ error: "not available in production" }, { status: 404 });
   }
 
@@ -41,9 +43,15 @@ export async function devLoginHandler(request: Request): Promise<NextResponse> {
 }
 
 export async function devLogoutHandler(request: Request): Promise<NextResponse> {
-  const isDev = process.env.NODE_ENV !== "production";
+  const mode = authMode();
 
-  if (isDev) {
+  if (mode === "oauth") {
+    const response = NextResponse.redirect(new URL("/", request.url), 303);
+    response.cookies.set({ name: SESSION_COOKIE, value: "", path: "/", expires: new Date(0) });
+    return response;
+  }
+
+  if (mode === "dev") {
     const response = NextResponse.redirect(new URL("/dev-login", request.url), 303);
     response.cookies.set({
       name: DEV_SESSION_COOKIE,
