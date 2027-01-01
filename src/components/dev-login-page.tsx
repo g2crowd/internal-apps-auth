@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { DEV_SESSION_COOKIE } from "../auth.js";
+import { DEV_SESSION_COOKIE } from "../dev-cookie.js";
 
 export interface DevLoginProps {
   /** Where to redirect after login. Defaults to "/" */

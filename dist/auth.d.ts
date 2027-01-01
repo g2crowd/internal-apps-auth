@@ -1,6 +1,7 @@
 export declare const PROXY_EMAIL_HEADERS: readonly ["x-authentik-email", "x-auth-request-email"];
 export declare const PROXY_EMAIL_HEADER: "x-authentik-email";
-export declare const DEV_SESSION_COOKIE = "g2_dev_session";
+import { DEV_SESSION_COOKIE } from "./dev-cookie.js";
+export { DEV_SESSION_COOKIE };
 export interface Session {
     email: string;
 }

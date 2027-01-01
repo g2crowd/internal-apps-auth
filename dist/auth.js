@@ -5,7 +5,8 @@ export const PROXY_EMAIL_HEADERS = [
     "x-auth-request-email",
 ];
 export const PROXY_EMAIL_HEADER = PROXY_EMAIL_HEADERS[0];
-export const DEV_SESSION_COOKIE = "g2_dev_session";
+import { DEV_SESSION_COOKIE } from "./dev-cookie.js";
+export { DEV_SESSION_COOKIE };
 function oauthEmail(request) {
     return sessionEmail(readCookie(request, SESSION_COOKIE), oauthSettings().sessionSecret, Date.now());
 }
